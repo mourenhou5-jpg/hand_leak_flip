@@ -2,9 +2,9 @@
   "format": 1,
   "id": "hand_leak_flip",
   "name": "对手手牌翻面（视野版·不抖）",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "author": "如果可以",
-  "description": "把对手手牌的卡背换成真实牌面。不改变牌的位置，只调整相机视野让整排手牌进入画面，画面稳定不抖动。",
+  "description": "把对手手牌的卡背换成真实牌面。不改变牌的位置，只调整相机视野让整排手牌进入画面，画面稳定不抖动。⚠ 使用有封号风险，请自行承担。",
   "icon": "icon.png",
   "cover": "cover.png",
   "platform": [
