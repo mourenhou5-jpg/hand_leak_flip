@@ -1,4 +1,4 @@
--- hand_leak_flip  v2.3.7  (kmod / Android)
+-- hand_leak_flip  v2.6.0  (kmod / Android + Windows)
 --
 -- v2.3.6 的关键转向：**不再硬改 actor 位置**。
 --   v2.3.5 每 tick 把牌拉回 target，游戏动画每帧又把牌拉回原位 —— 两边对着干，
@@ -42,7 +42,10 @@ local REVEAL    = true
 -- 位置
 local MOVE      = false   -- 关闭：每 tick 硬改 actor 位置会和 Timeline 打架（抖）
 local FT_MOVE   = false   -- 实测无效：originalTransform 是记录字段，Timeline 不读，改了牌不动
-local COMP_MOVE = true    -- 方案三：改 CardV2/CardBackV2 的 RelativeLocation
+local COMP_MOVE = false   -- 组件 RelativeLocation 偏移（实测视觉无效，关掉）
+local FOV_ON, FOV_TARGET = true, 110.0   -- 相机视野基础值（对手牌少时用这个）
+local FOV_AUTO, FOV_MAX  = true, 124.0   -- 自适应：牌越多视野越宽，上限 FOV_MAX
+local fovWant            = 110.0         -- layoutPass 每帧算出来的目标视野
 local LAYOUT    = false   -- false = 保持游戏原生横向排布（= 第一版的观感）
 local PER_ROW   = 5       -- 仅 LAYOUT=true 时生效
 local XGAP      = 40.0
@@ -381,6 +384,14 @@ local function layoutPass(list)
         end
     end
     lastHalf = halfBase
+    if FOV_AUTO then
+        local want = 90.0 + (halfBase - 70.0) * 0.55
+        if want < FOV_TARGET then want = FOV_TARGET end
+        if want > FOV_MAX then want = FOV_MAX end
+        fovWant = want
+    else
+        fovWant = FOV_TARGET
+    end
 
     for i = 1, n do
         local e = list[i]
@@ -631,7 +642,7 @@ end)
 if not hok then print(MOD .. " hook skipped: " .. tostring(herr)) end
 
 ExecuteWithDelay(START_MS, function()
-    print(MOD .. " loaded v2.5.0 (kmod) | compMove " .. tostring(COMP_MOVE) .. " ftMove " .. tostring(FT_MOVE) .. " move " .. tostring(MOVE)
+    print(MOD .. " loaded v2.6.1 (kmod) | fovAuto " .. tostring(FOV_AUTO) .. " base " .. tostring(FOV_TARGET) .. " max " .. tostring(FOV_MAX) .. " compMove " .. tostring(COMP_MOVE) .. " ftMove " .. tostring(FT_MOVE) .. " move " .. tostring(MOVE)
         .. " scaleOn " .. tostring(SCALE_ON) .. " scale " .. CARD_SCALE
         .. " clientRestartHook=true | layout " .. tostring(LAYOUT)
         .. " dropY " .. DROP_Y .. " dropZ " .. DROP_Z
@@ -661,7 +672,6 @@ ExecuteWithDelay(START_MS + 1500, function()
 end)
 
 -- FOV 真改：DefaultFOV 可写且保持（实测 90 -> 100 不反弹）
-local FOV_ON, FOV_TARGET = true, 110.0
 local fovCam, fovN = nil, 0
 local function fovTick()
     if not FOV_ON then return end
@@ -679,9 +689,9 @@ local function fovTick()
         return
     end
     local ok, cur = pcall(function() return fovCam.DefaultFOV end)
-    if ok and cur ~= nil and math.abs(cur - FOV_TARGET) > 0.5 then
-        local ok2 = pcall(function() fovCam.DefaultFOV = FOV_TARGET end)
-        print(MOD .. " FOV set " .. tostring(cur) .. " -> " .. FOV_TARGET .. " ok=" .. tostring(ok2))
+    if ok and cur ~= nil and math.abs(cur - fovWant) > 1.5 then
+        local ok2 = pcall(function() fovCam.DefaultFOV = fovWant end)
+        print(MOD .. " FOV set " .. string.format("%.1f", cur) .. " -> " .. string.format("%.1f", fovWant) .. " ok=" .. tostring(ok2))
     elseif fovN <= 3 then
         print(MOD .. " FOV hold " .. tostring(cur))
     end
