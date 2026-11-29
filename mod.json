@@ -1,9 +1,18 @@
 {
   "format": 1,
   "id": "hand_leak_flip",
-  "name": "对手手牌翻面",
-  "version": "2.5.3",
+  "name": "对手手牌翻面（视野版·不抖）",
+  "version": "2.6.1",
   "author": "rgky7891",
-  "description": "把对手手牌的卡背换成真实牌面，对局中直接看到对手手里有什么牌。支持单位/法术/指令牌类型识别，可选下移整排手牌或调整相机视野避免顶部被裁。",
-  "depends": ["kmod>=0.2.0", "kards>=1.61"]
+  "description": "把对手手牌的卡背换成真实牌面。不改变牌的位置，只调整相机视野让整排手牌进入画面，画面稳定不抖动。",
+  "icon": "icon.png",
+  "cover": "cover.png",
+  "platform": [
+    "Android",
+    "Windows"
+  ],
+  "depends": [
+    "kmod>=0.2.0",
+    "kards>=1.61"
+  ]
 }
